@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.4] - 2026-11-29
+
+### Added
+
+- **`rowsView` prop on `DataTable`** — render the visible rows yourself (e.g. as cards on
+  small screens). `render(rows)` receives the rows after search, filters, sorting and
+  pagination, so the shared header and pagination keep working. `className` /
+  `tableClassName` control which view is shown where; while loading or without rows the
+  table (spinner / empty state) is shown everywhere.
+- `DataTableRowsView` type export
+
 ## [0.7.0] - 2026-01-26
 
 ### Added

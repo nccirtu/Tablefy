@@ -390,6 +390,30 @@ ActionsColumn.make<Project>()
 />
 ```
 
+### Alternative Row Rendering (e.g. Mobile Cards)
+
+Use `rowsView` to render the visible rows yourself, for example as cards on small
+screens. `render` receives exactly the rows the table currently shows (after search,
+filters, sorting and pagination), so the header, search and pagination stay shared.
+
+Pass the responsive classes from your app — Tailwind does not scan `node_modules`:
+
+```tsx
+<DataTable
+  columns={columns}
+  data={users}
+  config={config}
+  rowsView={{
+    render: (rows) => rows.map((row) => <UserCard key={row.id} user={row.original} />),
+    className: "md:hidden",          // wrapper around the cards
+    tableClassName: "hidden md:block", // wrapper around the table while rows exist
+  }}
+/>
+```
+
+While loading or when there are no rows, the regular table (spinner / empty state)
+is shown on all screen sizes.
+
 ### Empty States
 
 ```tsx

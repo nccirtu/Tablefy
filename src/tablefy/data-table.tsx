@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import {
   ColumnDef,
+  Row,
   ColumnFiltersState,
   SortingState,
   VisibilityState,
@@ -29,6 +30,24 @@ import { DataTableEmpty } from "./data-table-empty";
 import { DataTablePagination } from "./data-table-pagination";
 import { EmptyStateBuilder } from "../builders";
 
+/**
+ * Alternative rendering of the visible rows (e.g. cards on small screens).
+ *
+ * `render` receives exactly the rows the table shows — after search, filters,
+ * sorting and pagination — so header, search and pagination stay shared.
+ * The classes are passed in by the app (Tailwind does not scan node_modules),
+ * e.g. `{ className: "md:hidden", tableClassName: "hidden md:block" }`.
+ * While loading or without rows the regular table (spinner / empty state)
+ * is shown on all screen sizes.
+ */
+export interface DataTableRowsView<TData> {
+  render: (rows: Row<TData>[]) => ReactNode;
+  /** Wrapper around the `render` output. */
+  className?: string;
+  /** Wrapper around the table while rows are shown. */
+  tableClassName?: string;
+}
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -37,6 +56,7 @@ interface DataTableProps<TData, TValue> {
   isLoading?: boolean;
   isError?: boolean;
   onRetry?: () => void;
+  rowsView?: DataTableRowsView<TData>;
 }
 
 export function DataTable<TData, TValue>({
@@ -47,6 +67,7 @@ export function DataTable<TData, TValue>({
   isLoading = false,
   isError = false,
   onRetry,
+  rowsView,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>(
     config.defaultSort ? [config.defaultSort] : [],
@@ -127,6 +148,7 @@ export function DataTable<TData, TValue>({
 
   const selectedCount = table.getFilteredSelectedRowModel().rows.length;
   const hasRows = table.getRowModel().rows?.length > 0;
+  const showRowsView = !!rowsView && !isLoading && hasRows;
 
   return (
     <div className={cn("flex flex-col", className)}>
@@ -147,6 +169,7 @@ export function DataTable<TData, TValue>({
         className={cn(
           "overflow-hidden",
           config.bordered !== false && "rounded-md border",
+          showRowsView && rowsView?.tableClassName,
         )}
       >
         <Table
@@ -229,6 +252,12 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
+
+      {showRowsView && (
+        <div className={rowsView?.className}>
+          {rowsView?.render(table.getRowModel().rows)}
+        </div>
+      )}
 
       {config.pagination?.enabled && hasRows && (
         <DataTablePagination table={table} config={config.pagination} />

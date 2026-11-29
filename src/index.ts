@@ -1,4 +1,5 @@
 export { DataTable } from "./tablefy/data-table";
+export type { DataTableRowsView } from "./tablefy/data-table";
 export { DataTableSchema } from "./tablefy/data-table-schema";
 
 // Builders
